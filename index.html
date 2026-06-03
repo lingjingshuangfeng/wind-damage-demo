@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>大跨空间结构风响应 MVP</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="viewport-panel" aria-label="三维风工程演示视窗">
+        <div class="topbar">
+          <div>
+            <p class="eyebrow">Wind Engineering Teaching Demo</p>
+            <h1>大跨空间结构在风作用下的基本响应</h1>
+          </div>
+          <button id="resetView" class="icon-button" type="button" title="重置视角" aria-label="重置视角">
+            <span aria-hidden="true">↺</span>
+          </button>
+        </div>
+        <div id="scene"></div>
+        <div id="loadError" class="load-error" hidden>
+          <strong>三维场景未加载</strong>
+          <p>
+            请用本地 HTTP 服务打开本页，并确认 vendor 目录中的 Three.js 与 lil-gui 文件存在。
+          </p>
+        </div>
+        <div class="statusbar" aria-live="polite">
+          <span>风速 <strong id="speedText">18.0 m/s</strong></span>
+          <span>风向 <strong id="directionText">35°</strong></span>
+          <span>结构状态 <strong id="stateText">正常响应</strong></span>
+        </div>
+      </section>
+
+      <aside class="info-panel" aria-label="图例说明">
+        <section class="panel-section">
+          <h2>压力图例</h2>
+          <div class="legend-row">
+            <span class="swatch high"></span>
+            <div>
+              <strong>高压区</strong>
+              <p>迎风立面受正压作用。</p>
+            </div>
+          </div>
+          <div class="legend-row">
+            <span class="swatch low"></span>
+            <div>
+              <strong>低压区</strong>
+              <p>屋盖边缘、角部、檐口及背风侧吸力较明显。</p>
+            </div>
+          </div>
+          <div class="legend-row">
+            <span class="swatch flow"></span>
+            <div>
+              <strong>风流线</strong>
+              <p>随风向旋转，随风速加快。</p>
+            </div>
+          </div>
+          <div class="legend-row">
+            <span class="swatch load"></span>
+            <div>
+              <strong>传力路径</strong>
+              <p>表达围护结构、次结构、主结构与支座基础之间的荷载传递。</p>
+            </div>
+          </div>
+          <div class="legend-row">
+            <span class="swatch risk"></span>
+            <div>
+              <strong>风险标签</strong>
+              <p>提示强负压、局部吸力和抗拔风险部位。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section data-panel">
+          <h2>实时工程信息</h2>
+          <dl>
+            <div>
+              <dt>主要高压区</dt>
+              <dd id="highZoneText">迎风立面正压区</dd>
+            </div>
+            <div>
+              <dt>主要低压区</dt>
+              <dd id="lowZoneText">屋面边缘与背风屋面</dd>
+            </div>
+            <div>
+              <dt>主要风险部位</dt>
+              <dd id="riskText">暂无突出风险</dd>
+            </div>
+            <div>
+              <dt>传力路径</dt>
+              <dd id="loadPathText">围护结构 → 次结构 → 主结构 → 支座/基础</dd>
+            </div>
+            <div>
+              <dt>工程解释</dt>
+              <dd id="explanationText">当前风向下，迎风面形成正压，屋面边缘出现负压吸力。</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="panel-section note">
+          <h2>阶段说明</h2>
+          <p>
+            当前为第一阶段 MVP：采用工程科普级近似表达绕流、正压和负压分布，不进行真实 CFD 或有限元计算。
+          </p>
+        </section>
+      </aside>
+    </main>
+
+    <script>
+      function showLoadError(message) {
+        const panel = document.querySelector("#loadError");
+        if (!panel) return;
+        panel.hidden = false;
+        const text = panel.querySelector("p");
+        if (text && message) text.textContent = message;
+      }
+
+      window.addEventListener(
+        "error",
+        (event) => {
+          if (event.target && event.target.tagName === "SCRIPT") {
+            showLoadError(`脚本加载失败：${event.target.src || "未知脚本"}`);
+            return;
+          }
+          showLoadError(event.message || "页面脚本执行失败，请打开开发者工具查看 Console。");
+        },
+        true,
+      );
+
+      window.addEventListener("unhandledrejection", (event) => {
+        const reason = event.reason?.message || event.reason || "模块加载或初始化失败";
+        showLoadError(`三维场景初始化失败：${reason}`);
+      });
+    </script>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
